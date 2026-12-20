@@ -291,6 +291,34 @@ dialog.review{width:min(866px,96vw)}
   dialog.review .review-grid button{aspect-ratio:1.18}
 }
 
+
+/* Active match clock. The same control opens the full blind structure. */
+#stakes{background:none;border:0;color:var(--dim);gap:7px;min-height:36px;font-size:.94rem;padding:0;white-space:nowrap;font-weight:400}
+#stakes b{font-weight:700}
+#clock{display:inline-block;min-width:4.7ch;text-align:center;padding:4px 7px;border-radius:6px;color:var(--green);font-weight:700;background:#57e7ae13}
+#stakes.soon #clock{background:#ffca661c;color:var(--gold)}
+.levels{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.levels th,.levels td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.levels th:first-child,.levels td:first-child{text-align:left}
+.levels th{font-size:.84rem;color:var(--dim)}
+.levels [aria-current]{background:#57e7ae13;color:var(--green);font-weight:700}
+#value{min-width:5ch}
+@media(max-width:1130px){#stakes>span{display:none}.meta{gap:12px;padding-left:12px}.bar{gap:12px}}
+@media(max-width:980px){nav button span{display:none}nav button{padding:0;width:38px}}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+  .meta{gap:2px}.bar{gap:8px}#stakes{min-height:0;font-size:.8rem;gap:6px}
+  #clock{padding:2px 4px;min-width:4ch}
+}
+@media(max-width:435px){
+  .bar{padding:0 7px;gap:6px}.meta{padding-left:6px}.brand svg{display:none}
+  #stakes{font-size:.76rem;gap:3px}nav button,nav button:not(:has(span)){width:32px}
+}
+@media(max-width:380px){
+  .bar{padding:0 5px;gap:4px}.meta{padding-left:5px}.brand{font-size:1.15rem}
+  nav{gap:2px}nav button,nav button:not(:has(span)){width:30px}
+}
+@media(max-width:352px){.brand{display:none}.meta{padding:0;border:0;flex-shrink:0}}
+
 .review-wrap {
   container: review / inline-size;
   color: #f5f8fa;
@@ -427,7 +455,10 @@ dialog.review{width:min(866px,96vw)}
 <header class="bar">
   <div class="brand"><svg><use href="#spade"/></svg><strong>HU<span>25</span></strong></div>
   <div class="meta"><span><svg><use href="#cards"/></svg> <span>Rozdanie </span><b id="number">#1</b></span>
-    <span><svg><use href="#chip"/></svg> <span>Blindy </span><b>0,5 / 1 BB</b></span></div>
+    <button id="stakes" aria-label="Poziomy blindów">
+      <svg><use href="#chip"/></svg><span>Blindy</span><b id="blinds">10/20</b>
+      <time id="clock" role="timer">3:00</time>
+    </button></div>
   <nav aria-label="Opcje stołu">
     <button id="open-range" title="Zakres modelu" aria-label="Zakres modelu"><svg><use href="#grid"/></svg><span>Zakres</span></button>
     <button id="open-history" title="Historia rozdań" aria-label="Historia rozdań"><svg><use href="#history"/></svg><span>Historia</span></button>
@@ -596,7 +627,7 @@ dialog.review{width:min(866px,96vw)}
       <div class="scale"><button id="minus" aria-label="Zmniejsz">−</button>
         <input id="amount" type="range" min="0" max="1" value="0" step="1" aria-label="Wysokość zagrania">
         <button id="plus" aria-label="Zwiększ">+</button>
-        <label><input id="value" aria-label="Kwota w BB" inputmode="decimal" maxlength="4" autocomplete="off"><span>BB</span></label>
+        <label><input id="value" aria-label="Kwota w BB" inputmode="decimal" maxlength="6" autocomplete="off"><span>BB</span></label>
       </div>
     </div>
     <div id="controls"></div>
@@ -765,8 +796,11 @@ globalThis.HU25 = (() => {
     }
     s.done = true;
     s.winner = winner;
-    s.net = s.stacks.map((left, i) =>
-      left + (winner === -1 ? s.pot / 2 : winner === i ? s.pot : 0) - s.start[i]);
+    // HU without rake: a tie always returns both investments. Otherwise
+    // only the smaller commitment changes hands, even after a bet/fold.
+    // This also avoids residual fractions of a chip at non-integral BB depths.
+    const matched = s.base + Math.min(...s.bets);
+    s.net = winner === -1 ? [0, 0] : winner === 0 ? [matched, -matched] : [-matched, matched];
     return s;
   }
 
@@ -783,13 +817,15 @@ globalThis.HU25 = (() => {
   function deal(start = [25, 25], sb = 0, cards = draw()) {
     if (sb !== 0 && sb !== 1) throw new RangeError('Nieprawidłowa pozycja SB.');
     if (!Array.isArray(start) || start.length !== 2 ||
-        ![...start].every(x => Number.isFinite(x) && x > 0 && Number.isSafeInteger(x * 2)) ||
+        ![...start].every(x => Number.isFinite(x) && x > 0 && x <= Number.MAX_SAFE_INTEGER) ||
         Math.min(...start) > 25) throw new RangeError('Nieprawidłowe stacki HU25.');
     if (!Array.isArray(cards) || cards.length !== 9 || new Set(cards).size !== 9 ||
         ![...cards].every(c => Number.isInteger(c) && c >= 0 && c < 52))
       throw new RangeError('Rozdanie wymaga 9 różnych kart z talii.');
 
-    const cap = Math.min(...start), bets = [.5, .5];
+    // Levels can leave a fraction of a BB. Any unmatched part of either
+    // blind stays behind, including when a stack is shorter than the SB.
+    const cap = Math.min(...start), bets = [Math.min(.5, cap), Math.min(.5, cap)];
     bets[1 - sb] = Math.min(1, cap);
     const s = {
       start: start.slice(), sb, cap, bets, pot: bets[0] + bets[1],
@@ -799,7 +835,7 @@ globalThis.HU25 = (() => {
       raises: 0, checked: false, done: false, winner: null, showdown: false,
       net: [0, 0], history: []
     };
-    return cap === .5 ? finish(s) : s;
+    return cap <= .5 ? finish(s) : s;
   }
 
   // Match depth.h action order. Targets include any bets already committed
@@ -814,7 +850,7 @@ globalThis.HU25 = (() => {
     if (theirs > mine) {
       add('fold', 'fold', 'Fold', mine);
       if (!s.street && !s.raises && theirs < maxTo) add('limp', 'limp', 'Limp do 1 BB', 1);
-      else add('call', 'call', 'Call ' + (theirs - mine) + ' BB', theirs);
+      else add('call', 'call', 'Call ' + Number((theirs - mine).toFixed(2)) + ' BB', theirs);
     } else add('check', 'check', 'Check', mine);
 
     if (theirs === maxTo) return moves;
@@ -823,7 +859,7 @@ globalThis.HU25 = (() => {
     if (!s.street && !s.raises && s.actor !== s.sb) label = 'Izolacja do ';
     if (!s.street && s.raises) label = (s.raises + 2) + '-bet do ';
     for (let to = theirs + s.lastFull; to < maxTo; to++) add(kind + to, kind, label + to + ' BB', to);
-    add('shove', kind, 'All-in do ' + maxTo + ' BB', maxTo);
+    add('shove', kind, 'All-in do ' + Number(maxTo.toFixed(2)) + ' BB', maxTo);
     return moves;
   }
 
@@ -834,7 +870,10 @@ globalThis.HU25 = (() => {
     const t = {...s, stacks: s.stacks.slice(), bets: s.bets.slice(),
       history: s.history.concat({...action, actor: p, street: s.street})};
     if (id === 'fold') return finish(t, q);
-    t.stacks[p] -= action.pay;
+    // Compare the street target to exactly the same value that actions()
+    // used for a shove, instead of testing a rounded sum against the cap.
+    const allIn = action.target === s.cap - s.base;
+    t.stacks[p] = s.start[p] - (allIn ? s.cap : s.base + action.target);
     t.bets[p] = action.target;
     t.pot += action.pay;
 
@@ -847,7 +886,7 @@ globalThis.HU25 = (() => {
     } else if (id === 'limp' || (id === 'check' && !s.checked)) {
       t.checked = true;
       t.actor = q;
-    } else if (s.street === 3 || s.base + action.target === s.cap) {
+    } else if (s.street === 3 || allIn) {
       return finish(t);
     } else {
       t.base += action.target;
@@ -975,6 +1014,7 @@ globalThis.HU25 = (() => {
   'use strict';
   const engine = globalThis.HU25;
   const UINT32 = 2 ** 32;
+  const levels = Object.freeze([20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1000]);
 
   function drawInt(limit, rng) {
     if (rng) {
@@ -1008,27 +1048,39 @@ globalThis.HU25 = (() => {
 
   // Seats stay fixed across the match: 0 is the user and 1 is the model.
   globalThis.TableMatch = class TableMatch {
+    static get levels() { return levels; }
     #model;
     #rng;
     #state;
     #view;
+    #level;
+    #chips = [500, 500];
 
-    constructor(model, {sb, rng} = {}) {
+    constructor(model, {sb, rng, level = () => 0} = {}) {
       if (!engine.validate(model)) throw new Error('Nieprawidłowy model HU25.');
+      if (typeof level !== 'function') throw new TypeError('Brak zegara blindów.');
       if (sb === undefined) sb = drawInt(2, rng);
       if (sb !== 0 && sb !== 1) throw new Error('Nieprawidłowa pozycja przycisku.');
       this.#model = model;
       this.#rng = rng;
-      this.#begin([25, 25], sb, []);
+      this.#level = level;
+      this.#begin(sb, []);
     }
 
     get view() { return this.#view; }
 
-    #begin(starting, sb, completed) {
+    #begin(sb, completed) {
+      // Sample the clock only at a hand boundary. The neural policy, action
+      // history and replay use BB of this hand. Chips persist across levels.
+      const level = this.#level();
+      if (!Number.isInteger(level) || level < 0 || level >= levels.length)
+        throw new RangeError('Nieprawidłowy poziom blindów.');
+      const bigBlind = levels[level], startingChips = this.#chips.slice();
+      const starting = startingChips.map(x => x / bigBlind);
       const s = this.#state = engine.deal(starting, sb, dealCards(this.#rng));
       // Even if posting the blinds forced an all-in, start with an empty board.
       this.#view = freeze({
-        phase: 'blinds', hand: completed.length + 1, sb, starting,
+        phase: 'blinds', hand: completed.length + 1, sb, starting, level, bigBlind, startingChips,
         street: 0, actor: null, board: [], hole: [[], []],
         stacks: s.stacks.slice(), bets: s.bets.slice(), pot: s.pot,
         // The label starts at the posted blinds and changes only at collection.
@@ -1055,7 +1107,7 @@ globalThis.HU25 = (() => {
       // Calls/checks can already have advanced the internal street. Keep
       // showing the paid chips on the old street until the collect frame.
       const bets = this.#view.bets.slice();
-      bets[last.actor] += last.pay;
+      bets[last.actor] = last.target;
       return this.#show('action', {
         stacks: s.stacks.slice(), bets, pot: s.pot, last,
         history: this.#view.history.concat(last)
@@ -1078,12 +1130,19 @@ globalThis.HU25 = (() => {
     }
 
     #award() {
-      const {hand, sb, starting, board, hole, history, completed} = this.#view;
+      const {hand, sb, starting, level, bigBlind, startingChips, board, hole, history, completed} = this.#view;
       const result = this.#result();
-      const stacks = starting.map((chips, i) => chips + result.net[i]);
+      // All legal commitments are whole chips. Round only to remove binary
+      // representation error for fractions such as 490 / 30 BB. Transfer
+      // the same integer in both directions so the total never changes.
+      const transfer = result.net[0] * bigBlind, delta = Math.round(transfer);
+      if (Math.abs(delta - transfer) > 1e-8 || delta < -startingChips[0] || delta > startingChips[1])
+        throw new Error('Nieprawidłowe rozliczenie żetonów.');
+      this.#chips = [startingChips[0] + delta, startingChips[1] - delta];
+      const stacks = this.#chips.map(x => x / bigBlind);
       // Archive public data only. The opponent's folded hand and any undealt
       // streets never become visible, even after the next hand has started.
-      const record = {hand, sb, starting, stacks, board, hole, history, result};
+      const record = {hand, sb, starting, level, bigBlind, startingChips, stacks, board, hole, history, result};
       return this.#show('award', {
         result, stacks, pot: 0, centerPot: 0, bets: [0, 0],
         over: stacks.includes(0), completed: completed.concat(record)
@@ -1114,7 +1173,7 @@ globalThis.HU25 = (() => {
           if (s.showdown) return this.#show('showdown', {result: this.#result()});
           return this.#decision();
         case 'showdown': return this.#award();
-        case 'award': return this.#begin(v.stacks, 1 - v.sb, v.completed);
+        case 'award': return this.#begin(1 - v.sb, v.completed);
         default: throw new Error('Nieznany etap rozdania.');
       }
     }
@@ -1131,7 +1190,7 @@ globalThis.HU25 = (() => {
   const names = {fold:'Fold', check:'Check', call:'Call', limp:'Limp', raise:'Raise', bet:'Bet'};
   const colors = {fold:'#ca515d', check:'#21876f', call:'#21876f', limp:'#21876f',
                   raise:'#b87224', bet:'#b87224'};
-  const num = n => String(n).replace('.', ',');
+  const num = n => String(typeof n==='number' ? Math.round(n*100)/100 : n).replace('.', ',');
   const percent = p => p > 0 && p < .0005 ? '&lt;0,1%' : num((100*p).toFixed(1)) + '%';
   const actionTitle = a => (a.label || 'Decyzja przed ruchem').replace(/(\d)\.(\d)/, '$1,$2');
 
@@ -1452,7 +1511,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
   }
   function show(host,spot,isSide) {
     if(!spot) {
-      host.textContent='Przy 0,5 BB oba blindy trafiają do puli bez decyzji.';
+      host.textContent='Przy stacku do 0,5 BB obaj gracze są w rozdaniu bez decyzji.';
       return;
     }
     const {seat,available,hand}=spot;
@@ -1518,7 +1577,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
   const dialog = $('modal'), body = $('content');
   const ranks = '23456789TJQKA', suits = ['spade','heart','diamond','club'];
   const streets = ['Preflop', 'Flop', 'Turn', 'River'];
-  const fmt = n => String(n).replace('.', ',');
+  const fmt = n => String(Math.round(n*100)/100).replace('.', ',');
   const bb = n => fmt(n)+' BB';
   const signed = n => (n>0?'+':'')+bb(n);
   const icon = key => '<svg aria-hidden="true"><use href="#'+key+'"/></svg>';
@@ -1534,6 +1593,54 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
   let game, prev, timer, started=0, remaining=0, paused=false, cleanup;
   let raises=[], choices=[], idx=0, currentBet, audio, firstSB=0;
   const score=[0,0];
+
+  // Measure active time independently of animation speed or timer throttling.
+  // Only TableMatch.#begin samples the next blind level for a hand.
+  const levelMs=180000, levels=TableMatch.levels;
+  const blindsAt=i=>(levels[i]/2)+'/'+levels[i];
+  let accrued=0, runningSince=null, clockJob=null;
+  const elapsed=()=>accrued+(runningSince===null?0:performance.now()-runningSince);
+  const dueLevel=()=>Math.min(levels.length-1,Math.floor(elapsed()/levelMs));
+  function paintClock() {
+    const v=game.view, now=elapsed(), last=v.level===levels.length-1;
+    const left=Math.max(0,Math.ceil(((v.level+1)*levelMs-now)/1000));
+    const clock=$('clock'), stakes=$('stakes');
+    const upcoming=Math.max(v.level+1,dueLevel());
+    $('blinds').textContent=blindsAt(v.level);
+    clock.textContent=v.over?'Koniec':last?'Max':left?
+      Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'↑ '+blindsAt(upcoming);
+    stakes.classList.toggle('soon',!v.over&&!last&&left<=20);
+    const label='Poziom '+(v.level+1)+' · blindy '+blindsAt(v.level)+
+      (v.over?' · koniec meczu':last?' · ostatni poziom':
+        ' · '+blindsAt(upcoming)+(left?' za '+clock.textContent:' od kolejnego rozdania'));
+    stakes.title=label;
+    stakes.setAttribute('aria-label',label+'. Zobacz strukturę blindów');
+  }
+  function stopClock() {
+    if(runningSince!==null) {
+      accrued=elapsed();runningSince=null;
+      clearInterval(clockJob);clockJob=null;
+    }
+  }
+  function syncClock(v) {
+    if(paused||dialog.open||document.hidden||v.over||v.level===levels.length-1||
+       (v.phase==='award'&&!settings.auto)) stopClock();
+    else if(runningSince===null) {
+      runningSince=performance.now();
+      clockJob=setInterval(paintClock,250);
+    }
+    paintClock();
+  }
+  function blindPanel() {
+    const v=game.view;
+    const list=levels.map((big,i)=>'<tr'+(i===v.level?' aria-current="step"':'')+'><td>'+
+      (i+1)+(i===v.level?' · teraz':'')+'</td><td>'+blindsAt(i)+'</td><td>'+fmt(500/big)+' BB</td></tr>').join('');
+    modal('Poziomy blindów',
+      '<p>Każdy zaczyna z 500 żetonami. Blindy rosną co 3 minuty aktywnej gry. Nowa stawka obowiązuje od następnego rozdania.</p>'+
+      '<table class="levels"><thead><tr><th>Poziom</th><th>SB / BB</th><th>500 żetonów</th></tr></thead><tbody>'+list+'</tbody></table>'+
+      '<p>Zegar zatrzymuje się podczas pauzy, w oknach dialogowych, w ukrytej karcie i podczas ręcznego oczekiwania na następne rozdanie. Rewanż zaczyna się od 10/20.</p>');
+  }
+  $('stakes').onclick=blindPanel;
 
   function prefs(save=false) {
     document.body.classList.toggle('four',settings.four);
@@ -1605,6 +1712,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
         n-=count*unit;
       }
     }
+    if (!piles) piles='<span class="pile blue"><i style="--j:0"></i></span>';
     return '<span class="chips" aria-hidden="true">'+piles+'</span>';
   }
   function fly(el,n) {
@@ -1625,6 +1733,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
     seat.classList.toggle('winner',won);
     seat.classList.toggle('folding',folded);
     q('.player strong').textContent=bb(v.stacks[i]);
+    q('.player strong').title=Math.round(v.stacks[i]*v.bigBlind)+' żet.';
     q('.blind').textContent=v.sb===i?'SB':'BB';
     q('.dealer').hidden=v.sb!==i;
     showCards(q('.hole'),v.phase==='blinds'?[]:v.hole[i].length?v.hole[i]:[-1,-1]);
@@ -1789,6 +1898,11 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
       if ($('next')) $('next').onclick=()=>v.over?newMatch():render(game.step());
       return;
     }
+    if (v.phase==='blinds' && v.completed.length && v.level!==v.completed.at(-1).level) {
+      between.innerHTML='<div><strong>Blindy rosną do '+blindsAt(v.level)+'</strong><small>Poziom '+(v.level+1)+' · stacki w nowych BB</small></div>';
+      $('announcement').textContent='Nowe blindy '+blindsAt(v.level);
+      return;
+    }
     const text={blinds:'Wpłata blindów',deal:'Rozdawanie kart',bot:'Atlas myśli',collect:'Żetony do puli',
       board:streets[v.street],reveal:'Odsłonięcie kart',showdown:'Showdown'}[v.phase];
     between.innerHTML=v.phase==='action'?'<strong>'+names[v.last.actor]+' · '+move(v.last)+'</strong>':
@@ -1801,10 +1915,12 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
       if (v.last.id==='fold') return 1180;
       return v.last.actor===1 ? 1030:700;
     }
+    if(v.phase==='blinds' && v.completed.length && v.level!==v.completed.at(-1).level) return 2300;
     return {blinds:640,deal:560,hero:0,bot:830+Math.random()*490,collect:380,board:830,
       reveal:970,showdown:1300,award:v.result?.showdown?2300:1520}[v.phase];
   }
   function hold() {
+    stopClock();
     if (!timer) return;
     clearTimeout(timer);
     timer=null;
@@ -1812,6 +1928,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
   }
   function schedule() {
     const v=game.view;
+    syncClock(v);
     if(timer||paused||dialog.open||document.hidden||v.over||v.phase==='hero'||(v.phase==='award'&&!settings.auto)) return;
     started=performance.now();
     timer=setTimeout(()=>{
@@ -1828,7 +1945,8 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
   function newMatch() {
     hold();paused=false;
     const rematch=!!game;
-    game=new TableMatch(model,{sb:firstSB});
+    accrued=0;
+    game=new TableMatch(model,{sb:firstSB,level:dueLevel});
     if(rematch) live.refresh(true);
     firstSB=1-firstSB;
     prev=null;
@@ -1872,7 +1990,7 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
     modal('Ustawienia stołu',
       '<label class="choice">Tempo gry<select id="speed"><option value="1.55">Spokojne</option><option value="1">Normalne</option><option value="0.59">Szybkie</option></select></label>'+
       checkbox('auto','Automatyczne rozdawanie')+checkbox('sound','Dźwięki stołu')+checkbox('four','Cztery kolory kart')+
-      '<div class="model-info"><b>Atlas · HU25 v4 · '+version+' rozdań</b><br>Gracie od 25 BB do utraty wszystkich żetonów. Blindy pozostają stałe. Suwak ustawia łączną stawkę na ulicy, włącznie z blindem. Limit wyznacza krótszy stack.</div>'+
+      '<div class="model-info"><b>Atlas · HU25 v4 · '+version+' rozdań</b><br>Gracie od 25 BB do utraty wszystkich żetonów. Blindy rosną co 3 minuty gry. Kliknij zegar na górze stołu, aby zobaczyć wszystkie poziomy. Suwak ustawia łączną stawkę na ulicy, włącznie z blindem. Limit wyznacza krótszy stack.</div>'+
       '<button class="option" id="reset">Rozpocznij nowy mecz</button>');
     $('speed').value=String(settings.speed);
     $('speed').onchange=e=>{settings.speed=Number(e.target.value);prefs(true);};
@@ -1895,9 +2013,9 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
     const profit=live?'W grze':signed(net);
     const cls=live?'':net>0?'positive':net<0?'negative':'';
     const sb=h.sb,cap=Math.min(...h.starting);
-    let list='<p><span>Ty · '+bb(h.starting[0])+'</span>'+mini(h.hole[0])+'</p>'+
-      '<p><span>Atlas · '+bb(h.starting[1])+'</span>'+(h.hole[1].length?mini(h.hole[1]):'<span>Karty zakryte</span>')+'</p>'+
-      '<h3>Blindy</h3><p><span>SB · '+names[sb]+'</span><span>0,5 BB</span></p><p><span>BB · '+names[1-sb]+'</span><span>'+bb(Math.min(1,cap))+'</span></p>';
+    let list='<p><span>Ty · '+bb(h.starting[0])+' · '+h.startingChips[0]+' żet.</span>'+mini(h.hole[0])+'</p>'+
+      '<p><span>Atlas · '+bb(h.starting[1])+' · '+h.startingChips[1]+' żet.</span>'+(h.hole[1].length?mini(h.hole[1]):'<span>Karty zakryte</span>')+'</p>'+
+      '<h3>Poziom '+(h.level+1)+' · blindy '+blindsAt(h.level)+'</h3><p><span>SB · '+names[sb]+'</span><span>'+bb(Math.min(.5,cap))+'</span></p><p><span>BB · '+names[1-sb]+'</span><span>'+bb(Math.min(1,cap))+'</span></p>';
     for(let street=0;street<4;street++) {
       if(street && h.board.length < street+2) break;
       list+='<h3>'+streets[street]+(street?' '+mini(h.board.slice(0,street+2)):'')+'</h3>';

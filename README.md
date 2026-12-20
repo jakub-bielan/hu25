@@ -2,7 +2,7 @@
 
 [Zagraj w przeglądarce](https://jakub-bielan.github.io/hu25/)
 
-Ty i Atlas zaczynacie po 25 BB. Blindy wynoszą 0,5 i 1 BB. Po każdym rozdaniu zmieniacie pozycję, aż jeden gracz zgarnie wszystkie żetony. Gracie wyłącznie wirtualnymi żetonami.
+Ty i Atlas zaczynacie po 25 BB. Każdy ma 500 żetonów, a blindy startują od 10/20. Rosną co 3 minuty aktywnej gry, zawsze od następnego rozdania. Kliknij zegar, aby sprawdzić strukturę. Pauza, otwarte okno dialogowe, ukryta karta i oczekiwanie na ręczne rozdanie zatrzymują czas. Rewanż rozpoczyna się od 10/20. Po każdym rozdaniu zmieniacie pozycję, aż jeden gracz zgarnie wszystkie żetony. Gracie wyłącznie wirtualnymi żetonami.
 
 - Suwak i skróty wybierają stawkę. Przycisk **Bet** lub **Raise** zatwierdza zagranie. Podbicie oznacza łączną kwotę na bieżącej ulicy.
 - W ustawieniach możesz wybrać tempo, cztery kolory kart i ręczne przechodzenie do następnego rozdania.
