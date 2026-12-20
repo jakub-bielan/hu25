@@ -19,7 +19,7 @@ button:active:enabled{transform:translateY(2px);filter:brightness(.91)}
 button:disabled{opacity:.42;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff3ae;outline-offset:3px}
 svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
-[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}.sr{inset:0 auto auto 0;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bar,.brand,.meta,.meta>span,nav,dialog header,.score{display:flex;align-items:center}
 .bar{background:linear-gradient(180deg,#131e29,#0e1721);min-height:clamp(54px,7.8vh,78px);padding:0 2.4%;gap:24px;border-bottom:1px solid #ffffff0f;box-shadow:0 5px 25px #0002;z-index:2}
 .brand{font-size:1.78rem;font-weight:950;letter-spacing:-1.6px;gap:6px;transform:skewX(-9deg)}
@@ -79,7 +79,7 @@ nav button:not(:has(span)),dialog header button,#freeze{width:40px;padding:0}
 .card b{position:absolute;top:3%;left:8%}.card svg{position:absolute;width:49%;height:39%;right:7%;bottom:8%}
 .s1,.s2{color:#d61f39}.four .s2{color:#125dd0}.four .s3{color:#058458}
 .hole .card:first-child{rotate:-7deg;transform-origin:90% 95%}.hole .card:nth-child(2){rotate:7deg;transform-origin:10% 95%}
-.hole{gap:-1px}.hole .card+.card{margin-left:-9px}
+.hole{gap:4px}.hole .card+.card{margin-left:-9px}
 .bot .card:not(.back) svg{right:9%;bottom:24%;width:43%;height:34%}
 .bot:has(.card:not(.back)) .hole{top:calc(var(--seat) - .82*var(--plate))}
 .back{background:linear-gradient(130deg,#eff5fe,#9baccb);display:grid;place-items:center}
@@ -246,7 +246,6 @@ dialog.review{width:min(866px,96vw)}
 }
 
 /* Live strategy can stay beside the table on wide screens. */
-.sr{inset:0 auto auto 0}
 #open-range{color:#8ce4c3;border-color:#76dfbb47;background:#56ffbd0b}
 #open-range[aria-expanded=true]{background:#166a57;color:white}
 .live-menu,.side-head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
@@ -264,8 +263,8 @@ dialog.review{width:min(866px,96vw)}
 #dock .review-detail{padding-top:.3rem}
 #dock .review-hint{margin-bottom:1.4rem}
 @media(min-width:1051px) and (max-width:1530px){
-  .pinned #console{gap:14px}.pinned .act{font-size:1.2rem}
-  .pinned #quick,.pinned .scale{gap:6px}.pinned #quick button{padding:0 6px;font-size:.88rem}
+  .pinned #console{gap:18px}.pinned #sizing{flex-basis:40%}.pinned .act{font-size:1.2rem}
+  .pinned #quick,.pinned .scale{gap:6px}.pinned #quick button{padding:0 3px;font-size:.86rem}
   .pinned footer{padding-left:12px;padding-right:12px}
   .pinned .table{--board:min(12cqh,13cqw);--plate:clamp(46px,min(10.3cqh,8.5cqw),70px);--bet:calc(var(--hole) + 60px);width:min(96%,178cqh)}
   .pinned .handname{font-size:.88rem}
@@ -331,6 +330,7 @@ dialog.review{width:min(866px,96vw)}
 }
 .review-amounts[hidden] { display: none; }
 .review-amounts {
+  position: relative;
   grid-template-columns: repeat(auto-fit,minmax(7.1rem,1fr)); max-height: 8.3rem;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
@@ -383,11 +383,9 @@ dialog.review{width:min(866px,96vw)}
 .review-sizes div { padding: .14rem .35rem; }
 .review-hint { margin: .85rem 0 0; line-height: 1.45; }
 @container review (max-width: 42rem) {
-  .review-layout { grid-template-columns: 1fr; }
+  .review-layout { grid-template-columns: 1fr; gap: .6rem; }
   .review-grid { font-size: clamp(.625rem,3.2cqi,.93rem); gap: 1px; }
-  .review-grid button { aspect-ratio: 1.03; }
   .review-context { gap: .35rem .7rem; font-size: .84rem; margin-bottom: .45rem; }
-  .review-layout { gap:.6rem; }
   .review-grid button { aspect-ratio: .99; }
   .review-legend, .review-amounts { gap:.18rem; }
   .review-legend button, .review-amounts button {
@@ -1310,8 +1308,9 @@ globalThis.HU25 = (() => {
       '<div class="review-caption" aria-live="polite"></div><div class="review-layout">'+
       '<div class="review-grid" role="group" aria-label="Ręce startowe"></div>'+
       '<div class="review-detail"></div></div>'+
-      '<p class="review-hint">Przyciski pokazują częstości w całym zakresie. Wybierz rękę, aby zobaczyć jej stawki. '+
-      'Wszystkie procenty stawek odnoszą się do pełnej puli decyzji. Model uwzględnia wcześniejsze zagrania i widoczne karty stołu.</p>';
+      '<p class="review-hint">'+(actual>=0?'✓ oznacza zagraną akcję. ':'')+
+      'Przyciski pokazują częstości w całym zakresie. Wybierz rękę, aby zobaczyć jej stawki. '+
+      'Procenty stawek liczymy względem wszystkich decyzji. Zakres uwzględnia wcześniejsze zagrania i widoczne karty stołu.</p>';
 
     const panel = host.querySelector('.review-detail');
     const grid = host.querySelector('.review-grid');
@@ -1326,9 +1325,14 @@ globalThis.HU25 = (() => {
       selected = selection(d,group,size);
       filters.forEach(b => b.setAttribute('aria-pressed',String(+b.dataset.group===group)));
       stakes.forEach(b => b.setAttribute('aria-pressed',String(+b.dataset.size===size)));
+      const collapsed = amounts.hidden;
       amounts.hidden = !['raise','bet'].includes(d.groups[group]?.kind);
-      caption.textContent = group<0 ? 'Wybierz akcję, aby filtrować ręce. Szerokość koloru oznacza częstość, wysokość wagę ręki.' :
-        selected.label+' · częstotliwość z daną ręką'+(amounts.hidden ? '' : ' · wybierz stawkę powyżej');
+      if (collapsed && !amounts.hidden) {
+        const marked = Array.from(stakes).find(b => +b.dataset.size===actual);
+        amounts.scrollTop = marked ? Math.max(0,marked.offsetTop - amounts.clientHeight/2) : 0;
+      }
+      caption.textContent = group<0 ? 'Wybierz akcję. Szerokość koloru pokazuje częstość zagrania, a wysokość wagę ręki.' :
+        selected.label+' · częstość z daną ręką'+(amounts.hidden || size>=0 ? '' : ' · wybierz stawkę powyżej');
       grid.innerHTML = gridMarkup(d,selected);
       const buttons = grid.querySelectorAll('[data-cell]');
       function inspect(i) {
