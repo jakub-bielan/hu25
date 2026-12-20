@@ -1031,6 +1031,8 @@ globalThis.HU25 = (() => {
         phase: 'blinds', hand: completed.length + 1, sb, starting,
         street: 0, actor: null, board: [], hole: [[], []],
         stacks: s.stacks.slice(), bets: s.bets.slice(), pot: s.pot,
+        // The label starts at the posted blinds and changes only at collection.
+        centerPot: s.pot,
         actions: [], last: null, history: [], result: null, over: false, completed
       });
       return this.#view;
@@ -1083,7 +1085,7 @@ globalThis.HU25 = (() => {
       // streets never become visible, even after the next hand has started.
       const record = {hand, sb, starting, stacks, board, hole, history, result};
       return this.#show('award', {
-        result, stacks, pot: 0, bets: [0, 0],
+        result, stacks, pot: 0, centerPot: 0, bets: [0, 0],
         over: stacks.includes(0), completed: completed.concat(record)
       });
     }
@@ -1097,7 +1099,7 @@ globalThis.HU25 = (() => {
         case 'deal':
         case 'action':
           if (s.done && !s.showdown) return this.#award();
-          if (s.done || s.street !== v.street) return this.#show('collect', {bets: [0, 0]});
+          if (s.done || s.street !== v.street) return this.#show('collect', {bets: [0, 0], centerPot: v.pot});
           return this.#decision();
         case 'bot': {
           const u = drawInt(UINT32, this.#rng) / UINT32;
@@ -1301,7 +1303,7 @@ globalThis.HU25 = (() => {
     const facing = last && last.street===d.state.street && last.actor===0
       ? '<span>'+escape(otherName)+' · '+actionTitle(last)+'</span>' : '';
     host.innerHTML = '<div class="review-context"><span>'+escape(name)+' · '+(d.state.sb===1?'SB':'BB')+
-      ' · '+num(d.state.stacks[1])+' BB</span><span>Pula '+num(d.state.pot)+' BB</span>'+
+      ' · '+num(d.state.stacks[1])+' BB</span><span>Pula z zakładami '+num(d.state.pot)+' BB</span>'+
       facing+'<span>'+board+'</span></div>'+
       '<div class="review-legend" role="group" aria-label="Filtr akcji">'+legend+'</div>'+
       '<div class="review-amounts" hidden role="group" aria-label="Stawki i częstości dla całego zakresu">'+sizes+'</div>'+
@@ -1665,13 +1667,13 @@ function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
       sound(winner===0?'win':'chip');
     } else {
       $('payout').replaceChildren();
-      $('pot').innerHTML=chips(v.pot-v.bets[0]-v.bets[1])+'<small>Pula</small> '+bb(v.pot);
+      $('pot').innerHTML=chips(v.pot-v.bets[0]-v.bets[1])+'<small>Pula</small> '+bb(v.centerPot);
       if (phase==='action') sound(last.kind);
       else if (['deal','board','reveal'].includes(phase)) sound('card');
       else if (['blinds','collect','hero'].includes(phase)) sound(phase);
     }
     $('announcement').textContent=phase==='action'?names[last.actor]+', '+move(last):
-      phase==='hero'?'Twój ruch. Pula '+bb(v.pot):
+      phase==='hero'?'Twój ruch. Pula '+bb(v.centerPot):
       phase==='board'?streets[v.street]+' '+v.board.map(c=>ranks[c>>2]+'♠♥♦♣'[c%4]).join(' '):
       award?(winner<0?'Podział puli':names[winner]+' '+signed(result.net[winner])):'';
     prev=v;
