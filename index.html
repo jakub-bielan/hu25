@@ -244,6 +244,54 @@ dialog.review{width:min(866px,96vw)}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}
 }
+
+/* Live strategy can stay beside the table on wide screens. */
+.sr{inset:0 auto auto 0}
+#open-range{color:#8ce4c3;border-color:#76dfbb47;background:#56ffbd0b}
+#open-range[aria-expanded=true]{background:#166a57;color:white}
+.live-menu,.side-head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.live-menu button,.side-head button{font-size:.92rem;min-height:36px;border-radius:8px}
+.live-menu button[aria-pressed=true]{color:var(--gold);background:#ffd87813;border-color:#fcc86c6e}
+#pin{margin-left:auto}
+#table-app.pinned{grid-template-columns:minmax(0,1fr) clamp(405px,36vw,610px)}
+.pinned .bar{grid-column:1/-1}
+#live-side{grid-row:2/4;grid-column:2;background:#101b26;padding:0 16px 16px;border-left:1px solid #293745;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.side-head{padding:10px 0;position:sticky;top:0;background:#101b26;z-index:3;border-bottom:1px solid var(--line)}
+.side-head h2{flex:1;font-size:1.04rem}
+.side-head button{width:35px;padding:0}
+.side-head svg{width:17px}
+#dock .review-grid button{aspect-ratio:1.17}
+#dock .review-detail{padding-top:.3rem}
+#dock .review-hint{margin-bottom:1.4rem}
+@media(min-width:1051px) and (max-width:1530px){
+  .pinned #console{gap:14px}.pinned .act{font-size:1.2rem}
+  .pinned #quick,.pinned .scale{gap:6px}.pinned #quick button{padding:0 6px;font-size:.88rem}
+  .pinned footer{padding-left:12px;padding-right:12px}
+  .pinned .table{--board:min(12cqh,13cqw);--plate:clamp(46px,min(10.3cqh,8.5cqw),70px);--bet:calc(var(--hole) + 60px);width:min(96%,178cqh)}
+  .pinned .handname{font-size:.88rem}
+  .pinned .signal{font-size:1rem}
+}
+@media(max-width:1050px){
+  #pin{display:none}
+  .bar{gap:12px}.meta{gap:12px;padding-left:13px}.meta>span span{display:none}
+}
+@media(max-width:880px){
+  nav button span{display:none}nav button{padding:0;width:38px}
+}
+@media(max-width:435px){
+  nav{gap:4px}nav button,nav button:not(:has(span)){width:34px;height:36px}
+  .bar{padding:0 9px;gap:8px}.meta{padding-left:8px}
+}
+@media(max-width:360px){
+  nav button,nav button:not(:has(span)){width:30px;height:32px}
+  .bar{padding:0 5px;gap:5px}.meta{padding-left:5px}.brand{font-size:1.2rem}
+}
+@media(min-width:850px) and (max-height:820px){
+  dialog.review{max-height:96dvh}dialog.review header{padding:8px 18px}
+  dialog.review #content{padding:12px 19px}
+  dialog.review .review-grid button{aspect-ratio:1.18}
+}
+
 .review-wrap {
   container: review / inline-size;
   color: #f5f8fa;
@@ -261,7 +309,7 @@ dialog.review{width:min(866px,96vw)}
   border-width: 0 2px 2px 0; pointer-events: none;
 }
 .review-content { margin: .7rem 0 0; font-size: .9rem; }
-.review-context, .review-legend {
+.review-context {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: .45rem 1rem; margin-bottom: .7rem; color: #bfd0dc;
 }
@@ -270,7 +318,30 @@ dialog.review{width:min(866px,96vw)}
 .review-suit1 { color: #ff818c; }
 .review-suit2 { color: #72bcff; }
 .review-suit3 { color: #65e2af; }
-.review-legend b { color: #fff; }
+.review-legend, .review-amounts {
+  display: grid; gap: .3rem; margin-bottom: .45rem;
+}
+.review-legend { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
+.review-legend button, .review-amounts button {
+  min-width: 0; white-space: nowrap; gap: .4rem; padding: .3rem .18rem;
+  font-size: .9rem; border-radius: 6px; min-height: 36px;
+}
+.review-legend button[aria-pressed=true], .review-amounts button[aria-pressed=true] {
+  border-color: #ffc661; background-color: #4a3b24; color: #ffdb95;
+}
+.review-amounts[hidden] { display: none; }
+.review-amounts {
+  grid-template-columns: repeat(auto-fit,minmax(7.1rem,1fr)); max-height: 8.3rem;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.review-amounts button { min-height: 29px; font-size: .82rem; padding: .16rem .12rem; }
+.review-amounts .review-jam { grid-column: span 2; }
+.review-legend b, .review-amounts b { color: #fff; }
+.review-played { color: #ffc661; }
+.review-caption, .review-share { font-size: .82rem; color: #b8cad9; margin-bottom: .5rem; }
+.review-share { display:flex; justify-content: space-between; gap:.3rem; }
+.review-share b { color:#fff; }
+.review-mark { box-shadow:inset 0 0 0 1px #ffc661; }
 .review-legend i {
   display: inline-block; height: .75em; width: .75em;
   margin-right: .4em; border-radius: .2em;
@@ -281,13 +352,14 @@ dialog.review{width:min(866px,96vw)}
   font-size: clamp(.74rem,1.9cqi,.95rem);
 }
 .review-grid button {
-  display: grid; place-items: center;
+  display: flex; gap: 1px; flex-direction: column; justify-content: center; align-items: center;
   color: #fff; background-color: #223141; background-position: bottom;
   background-repeat: no-repeat; width: 100%; min-width: 0; height: auto;
   aspect-ratio: 1.06; padding: 0; margin: 0; border: 0; border-radius: 3px;
   font: inherit; font-weight: 650; letter-spacing: -.03em; line-height: 1;
   text-shadow: 0 1px 3px #000; cursor: pointer;
 }
+.review-grid button small { font-size: .83em; font-weight: 500; }
 .review-grid button:disabled { opacity: .46; cursor: default; }
 .review-grid button[aria-pressed=true] {
   outline: 2px solid #ffc661; outline-offset: -1px; z-index: 1;
@@ -314,7 +386,22 @@ dialog.review{width:min(866px,96vw)}
   .review-layout { grid-template-columns: 1fr; }
   .review-grid { font-size: clamp(.625rem,3.2cqi,.93rem); gap: 1px; }
   .review-grid button { aspect-ratio: 1.03; }
-  .review-legend, .review-context { gap: .35rem .7rem; font-size: .84rem; }
+  .review-context { gap: .35rem .7rem; font-size: .84rem; margin-bottom: .45rem; }
+  .review-layout { gap:.6rem; }
+  .review-grid button { aspect-ratio: .99; }
+  .review-legend, .review-amounts { gap:.18rem; }
+  .review-legend button, .review-amounts button {
+    flex-direction: column; font-size: clamp(.72rem,3.3cqi,.86rem); gap:.1rem; line-height:1.2;
+    min-height:2.55rem; padding:.12rem;
+  }
+  .review-amounts { grid-template-columns:repeat(auto-fit,minmax(4.32rem,1fr)); }
+  .review-legend i { width:.6em; height:.6em; margin-right:.23em; }
+  .review-caption { font-size:.78rem; }
+}
+@container review (max-width: 21rem) {
+  .review-grid button { aspect-ratio: .88; }
+  .review-legend i { display:none; }
+  .review-legend button { font-size:.7rem; }
 }
 </style>
 </head>
@@ -326,6 +413,7 @@ dialog.review{width:min(866px,96vw)}
 <symbol id="diamond" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0 29 16 16 32 3 16Z"/></symbol>
 <symbol id="club" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M12 14a7.3 7.3 0 1 1 8 0 7.4 7.4 0 1 1-2.3 9c.2 3.2 2.4 6 4.3 8H10c1.9-2 4.1-4.8 4.3-8A7.4 7.4 0 1 1 12 14Z"/></symbol>
 <symbol id="history" viewBox="0 0 24 24"><path d="M3 4v5h5m-5 0a9 9 0 1 1 0 6m9-8v5l3 2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></symbol>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
 <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.6 2 .9 2.5-1.2 2 3.5-2 1.9v4.6l2 1.9-2 3.5-2.5-1.2-2 .9L14 22h-4l-.7-2.6-2-.9-2.5 1.2-2-3.5 2-1.9V9.7l-2-1.9 2-3.5 2.5 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
@@ -343,6 +431,7 @@ dialog.review{width:min(866px,96vw)}
   <div class="meta"><span><svg><use href="#cards"/></svg> <span>Rozdanie </span><b id="number">#1</b></span>
     <span><svg><use href="#chip"/></svg> <span>Blindy </span><b>0,5 / 1 BB</b></span></div>
   <nav aria-label="Opcje stołu">
+    <button id="open-range" title="Zakres modelu" aria-label="Zakres modelu"><svg><use href="#grid"/></svg><span>Zakres</span></button>
     <button id="open-history" title="Historia rozdań" aria-label="Historia rozdań"><svg><use href="#history"/></svg><span>Historia</span></button>
     <button id="toggle-sound" aria-label="Dźwięk" title="Dźwięk"><svg><use href="#speaker"/></svg></button>
     <button id="open-settings" title="Ustawienia" aria-label="Ustawienia"><svg><use href="#gear"/></svg></button>
@@ -516,6 +605,13 @@ dialog.review{width:min(866px,96vw)}
   </div>
   <div id="between" role="status"></div>
 </footer>
+<aside id="live-side" aria-label="Zakres obok stołu" hidden>
+  <div class="side-head"><h2 id="side-heading">Zakres modelu</h2>
+    <button id="enlarge" title="Powiększ" aria-label="Powiększ zakres"><svg><use href="#fullscreen"/></svg></button>
+    <button id="unpin" title="Zamknij" aria-label="Zamknij panel"><svg><use href="#x"/></svg></button>
+  </div>
+  <div id="dock"></div>
+</aside>
 </div>
 <div class="sr" id="announcement" role="status" aria-live="polite"></div>
 <dialog id="modal" aria-labelledby="modal-heading">
@@ -1025,8 +1121,8 @@ globalThis.HU25 = (() => {
   };
 })();
 
-// Post-hand Atlas review. The board and betting line are the only evidence.
-// Each of the 1,326 starting hands is weighted by Atlas's own prior decisions.
+// Live or archived review. The board and betting line are the only evidence.
+// Each of the 1,326 starting hands is weighted by the policy's own prior decisions.
 (() => {
   'use strict';
   const {deal, step, actions, policy} = globalThis.HU25;
@@ -1037,7 +1133,7 @@ globalThis.HU25 = (() => {
                   raise:'#b87224', bet:'#b87224'};
   const num = n => String(n).replace('.', ',');
   const percent = p => p > 0 && p < .0005 ? '&lt;0,1%' : num((100*p).toFixed(1)) + '%';
-  const actionTitle = a => a.label.replace(/(\d)\.(\d)/, '$1,$2');
+  const actionTitle = a => (a.label || 'Decyzja przed ruchem').replace(/(\d)\.(\d)/, '$1,$2');
 
   function position(hand, index) {
     // Placeholder cards exercise the real betting rules, even after a button
@@ -1125,89 +1221,151 @@ globalThis.HU25 = (() => {
     return {state, groups, moves, cells, available, ...summary(totals,total)};
   }
 
-  function detail(d, c) {
+  const sizeTitle = a => (a.id==='shove' ? 'All-in ' : '') + num(a.target) + ' BB';
+  const compact = p => (p>0 && p<.005 ? '&lt;1' : Math.round(p*100))+'%';
+  const escape = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+  // Display the forward strategy as well as the hand's share of the range
+  // *after* observing a given action. The two percentages differ by Bayes' rule.
+  function selection(d, group, size) {
+    const g = d.groups[group];
+    const frequency = c => size >= 0 ? c.probs[size] : g ? c.mix[group] : 1;
+    const label = size >= 0 ? sizeTitle(d.moves[size]) : g ? names[g.kind] : 'Wszystkie';
+    const overall = frequency(d);
+    const share = c => overall ? (c.mass/d.mass)*frequency(c)/overall : 0;
+    return {group, size, label, frequency, share, overall, color:g && colors[g.kind]};
+  }
+
+  function detail(d, c, selected) {
     const groups = d.groups.map(({kind}, k) =>
-      '<div style="--pct:'+100*c.mix[k]+'%;--tone:'+colors[kind]+'"><span>'+
-      names[kind]+'</span><b>'+percent(c.mix[k])+'</b></div>').join('');
+      '<div class="'+(k===selected.group?'review-mark':'')+'" style="--pct:'+100*c.mix[k]+
+      '%;--tone:'+colors[kind]+'"><span>'+names[kind]+'</span><b>'+percent(c.mix[k])+'</b></div>').join('');
     const sizes = d.moves.map((a,i) => {
       if (!['raise','bet'].includes(a.kind)) return '';
-      return '<div style="--pct:'+100*c.probs[i]+'%"><span>'+num(a.target)+
-        (a.id==='shove' ? ' ★' : '')+'</span><b>'+percent(c.probs[i])+'</b></div>';
+      return '<div class="'+(i===selected.size?'review-mark':'')+'" style="--pct:'+100*c.probs[i]+
+        '%"><span>'+num(a.target)+(a.id==='shove' ? ' ★' : '')+'</span><b>'+percent(c.probs[i])+'</b></div>';
     }).join('');
-    return '<div class="review-heading"><strong>'+c.label+'</strong><span>Udział w zakresie '+
-      percent(c.mass/d.mass)+'</span></div><div class="review-groups">'+groups+'</div>'+
+    const filter = selected.group>=0;
+    const share = selected.overall ? percent(selected.share(c)) : '—';
+    return '<div class="review-heading"><strong>'+c.label+'</strong><span>'+
+      (filter ? selected.label+' z '+c.label+' · '+percent(selected.frequency(c)) :
+        'Udział w zakresie · '+share)+'</span></div>'+
+      (filter ? '<div class="review-share">Udział '+c.label+' w zakresie po tej akcji <b>'+share+'</b></div>' : '')+
+      '<div class="review-groups">'+groups+'</div>'+
       (sizes ? '<div class="review-heading"><b>Stawki w BB</b><span>★ All-in</span></div>'+
         '<div class="review-sizes">'+sizes+'</div>' : '');
   }
 
-  function matrix(host, d) {
+  function gridMarkup(d, selected) {
+    const max = Math.max(...d.cells.map(c=>c.mass/c.capacity));
+    return d.cells.map((c,i) => {
+      let mix, fill, value='';
+      if (selected.group >= 0) {
+        const p = selected.frequency(c);
+        mix = selected.label + ' ' + percent(p);
+        if (c.mass) value = '<small>'+compact(p)+'</small>';
+        fill = 'background-image:linear-gradient('+selected.color+','+selected.color+
+          ');background-size:100% '+100*p+'%';
+      } else {
+        let x = 0;
+        const stops = d.groups.map(({kind},k) => {
+          const left = x;
+          x += 100*c.mix[k];
+          return colors[kind]+' '+left+'% '+x+'%';
+        });
+        mix = d.groups.map(({kind}, k) => names[kind]+' '+percent(c.mix[k])).join(', ');
+        fill = 'background-image:linear-gradient(90deg,'+stops.join(',')+');background-size:100% '+
+          100*c.mass/c.capacity/max+'%';
+      }
+      return '<button type="button" data-cell="'+i+'" aria-pressed="false" tabindex="-1" '+
+        (c.mass ? '' : 'disabled ')+'aria-label="'+c.label+', '+(c.mass?mix:'poza zakresem')+
+        '" style="'+fill+'"><span>'+c.label+'</span>'+value+'</button>';
+    }).join('');
+  }
+
+  function matrix(host, d, played, name, otherName) {
     if (!d.mass) {
       host.textContent = 'W tej linii żadna ręka nie ma dodatniej wagi.';
       return;
     }
     const board = d.state.board.map(id =>
       '<b class="review-suit'+id%4+'">'+ranks[12-(id>>2)]+'♠♥♦♣'[id%4]+'</b>').join(' ');
-    const legend = d.groups.map(({kind}, k) =>
-      '<span><i style="background:'+colors[kind]+'"></i>'+names[kind]+' <b>'+
-      percent(d.mix[k])+'</b></span>').join('');
-    const max = Math.max(...d.cells.map(c=>c.mass/c.capacity));
-    const grid = d.cells.map((c,i) => {
-      let x = 0;
-      const stops = d.groups.map(({kind},k) => {
-        const left = x;
-        x += 100*c.mix[k];
-        return colors[kind]+' '+left+'% '+x+'%';
-      });
-      const mix = d.groups.map(({kind}, k) => names[kind]+' '+percent(c.mix[k])).join(', ');
-      return '<button type="button" data-cell="'+i+'" aria-pressed="false" tabindex="-1" '+
-        (c.mass ? '' : 'disabled ')+'aria-label="'+c.label+', '+(c.mass?mix:'poza zakresem')+
-        '" style="background-image:linear-gradient(90deg,'+stops.join(',')+');background-size:100% '+
-        100*c.mass/c.capacity/max+'%">'+c.label+'</button>';
-    }).join('');
+    const actual = d.moves.findIndex(a=>a.id===played);
+    const mark = ' <span class="review-played" title="Zagrana akcja" aria-label="Zagrana akcja">✓</span>';
+    const legend = '<button type="button" data-group="-1">Wszystkie</button>'+
+      d.groups.map(({kind,indices}, k) =>
+        '<button type="button" data-group="'+k+'"><span><i style="background:'+colors[kind]+'"></i>'+
+        names[kind]+(indices.includes(actual)?mark:'')+'</span><b>'+percent(d.mix[k])+'</b></button>').join('');
+    const sizes = d.moves.map((a,i) => !['bet','raise'].includes(a.kind) ? '' :
+      '<button type="button" data-size="'+i+'"'+(a.id==='shove'?' class="review-jam"':'')+'><span>'+
+      sizeTitle(a)+(actual===i?mark:'')+'</span><b>'+percent(d.probs[i])+'</b></button>').join('');
     const last = d.state.history.at(-1);
     const facing = last && last.street===d.state.street && last.actor===0
-      ? '<span>Ty · '+actionTitle(last)+'</span>' : '';
-    host.innerHTML = '<div class="review-context"><span>Atlas · '+(d.state.sb===1?'SB':'BB')+
+      ? '<span>'+escape(otherName)+' · '+actionTitle(last)+'</span>' : '';
+    host.innerHTML = '<div class="review-context"><span>'+escape(name)+' · '+(d.state.sb===1?'SB':'BB')+
       ' · '+num(d.state.stacks[1])+' BB</span><span>Pula '+num(d.state.pot)+' BB</span>'+
       facing+'<span>'+board+'</span></div>'+
-      '<div class="review-legend">'+legend+'</div><div class="review-layout">'+
-      '<div class="review-grid" role="group" aria-label="Ręce startowe">'+grid+
-      '</div><div class="review-detail"></div></div>'+
-      '<p class="review-hint">Wybierz rękę, aby zobaczyć stawki. Szerokość koloru pokazuje częstość akcji, a wysokość wypełnienia względną wagę ręki po wcześniejszych decyzjach modelu. Uwzględniamy karty stołu. Procenty stawek dotyczą wszystkich decyzji z daną ręką.</p>';
+      '<div class="review-legend" role="group" aria-label="Filtr akcji">'+legend+'</div>'+
+      '<div class="review-amounts" hidden role="group" aria-label="Stawki i częstości dla całego zakresu">'+sizes+'</div>'+
+      '<div class="review-caption" aria-live="polite"></div><div class="review-layout">'+
+      '<div class="review-grid" role="group" aria-label="Ręce startowe"></div>'+
+      '<div class="review-detail"></div></div>'+
+      '<p class="review-hint">Przyciski pokazują częstości w całym zakresie. Wybierz rękę, aby zobaczyć jej stawki. '+
+      'Wszystkie procenty stawek odnoszą się do pełnej puli decyzji. Model uwzględnia wcześniejsze zagrania i widoczne karty stołu.</p>';
 
-    const buttons = host.querySelectorAll('[data-cell]');
     const panel = host.querySelector('.review-detail');
-    let active = -1;
-    function inspect(i) {
-      if (i===active || !d.cells[i].mass) return;
-      if (active >= 0) {
+    const grid = host.querySelector('.review-grid');
+    const amounts = host.querySelector('.review-amounts');
+    const caption = host.querySelector('.review-caption');
+    const filters = host.querySelectorAll('[data-group]');
+    const stakes = host.querySelectorAll('[data-size]');
+    let active = d.cells.reduce((best,c,i) => c.mass>d.cells[best].mass ? i : best, 0);
+    let selected;
+
+    function display(group, size=-1) {
+      selected = selection(d,group,size);
+      filters.forEach(b => b.setAttribute('aria-pressed',String(+b.dataset.group===group)));
+      stakes.forEach(b => b.setAttribute('aria-pressed',String(+b.dataset.size===size)));
+      amounts.hidden = !['raise','bet'].includes(d.groups[group]?.kind);
+      caption.textContent = group<0 ? 'Wybierz akcję, aby filtrować ręce. Szerokość koloru oznacza częstość, wysokość wagę ręki.' :
+        selected.label+' · częstotliwość z daną ręką'+(amounts.hidden ? '' : ' · wybierz stawkę powyżej');
+      grid.innerHTML = gridMarkup(d,selected);
+      const buttons = grid.querySelectorAll('[data-cell]');
+      function inspect(i) {
+        if (!d.cells[i].mass) return;
         buttons[active].setAttribute('aria-pressed','false');
         buttons[active].tabIndex = -1;
+        active = i;
+        buttons[i].setAttribute('aria-pressed','true');
+        buttons[i].tabIndex = 0;
+        panel.innerHTML = detail(d,d.cells[i],selected);
       }
-      active = i;
-      buttons[i].setAttribute('aria-pressed','true');
-      buttons[i].tabIndex = 0;
-      panel.innerHTML = detail(d,d.cells[i]);
+      buttons.forEach((b,i) => {
+        b.onmouseenter = b.onfocus = b.onclick = () => { if (i!==active) inspect(i); };
+        b.onkeydown = event => {
+          const offset = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-13, ArrowDown:13}[event.key];
+          if (!offset) return;
+          event.preventDefault();
+          let k = i+offset;
+          while (buttons[k] && buttons[k].disabled) k+=offset;
+          if (buttons[k]) buttons[k].focus();
+        };
+      });
+      inspect(active);
     }
-    buttons.forEach((b,i) => {
-      b.onmouseenter = b.onfocus = b.onclick = () => inspect(i);
-      b.onkeydown = event => {
-        const offset = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-13, ArrowDown:13}[event.key];
-        if (!offset) return;
-        event.preventDefault();
-        let k = i+offset;
-        while (buttons[k] && buttons[k].disabled) k+=offset;
-        if (buttons[k]) buttons[k].focus();
-      };
+    filters.forEach(b => b.onclick = () => display(+b.dataset.group));
+    stakes.forEach(b => b.onclick = () => {
+      const i = +b.dataset.size;
+      display(selected.group,selected.size===i ? -1 : i);
     });
-    inspect(d.cells.reduce((best,c,i) => c.mass>d.cells[best].mass ? i : best, 0));
+    display(-1);
   }
 
-  function reviewHU25(container, hand, model) {
+  function reviewHU25(container, hand, model, {latest=false, name='Atlas', otherName='Ty'}={}) {
     container.replaceChildren();
     const spots = hand.history.flatMap((h,k) => h.actor===1 ? [k] : []);
     if (!spots.length) {
-      container.textContent = 'W tym rozdaniu Atlas nie miał decyzji.';
+      container.textContent = 'W tym rozdaniu model nie miał decyzji.';
       return () => {};
     }
     const wrap = document.createElement('div');
@@ -1219,6 +1377,7 @@ globalThis.HU25 = (() => {
       const h = hand.history[k];
       pick.add(new Option((i+1)+'. '+streets[h.street]+' · '+actionTitle(h), String(k)));
     });
+    if (latest) pick.value = String(spots.at(-1));
     const output = wrap.querySelector('.review-content');
     container.append(wrap);
     const cache = new Map();
@@ -1231,7 +1390,7 @@ globalThis.HU25 = (() => {
         const d = cache.get(index) || await analyse(hand,index,model,stopped);
         if (stopped()) return;
         cache.set(index,d);
-        matrix(output,d);
+        matrix(output,d,hand.history[index].id,name,otherName);
       } catch {
         if (!stopped()) output.textContent = 'Nie udało się obliczyć zakresu dla tej decyzji.';
       }
@@ -1243,6 +1402,102 @@ globalThis.HU25 = (() => {
   reviewHU25.analyse = analyse;
   globalThis.reviewHU25 = reviewHU25;
 })();
+
+// Build an information set from public decisions. The review engine always
+// treats seat 1 as the player being analysed. Rotate *only* for the alternative
+// view of what the same model would play from the human player's position.
+function liveStrategy(view, requestedSeat) {
+  const opening = !view.history.length && view.street===0 && Math.min(...view.starting)>.5;
+  const pending = view.actor ?? (opening ? view.sb : null);
+  const history = view.history.slice();
+  if(pending!==null) history.push({
+    actor:pending,street:view.street,id:'pending',label:'Przed decyzją'
+  });
+  const available=[0,1].map(i=>history.some(a=>a.actor===i));
+  if(!available.some(Boolean)) return null;
+  const seat=available[requestedSeat]?requestedSeat:available[1]?1:0;
+  const rotate=seat^1;
+  const hand={
+    hand:view.hand,sb:view.sb^rotate,
+    starting:rotate?view.starting.slice().reverse():view.starting.slice(),
+    board:view.board.slice(),
+    history:history.map(a=>({...a,actor:a.actor^rotate}))
+  };
+  const last=hand.history.findLastIndex(a=>a.actor===1);
+  // Keep the user's selected filter through chip animations and runouts.
+  const key=[hand.hand,seat,last,hand.history[last].id,hand.history[last].street].join('/');
+  return {seat,available,hand,key};
+}
+
+function livePanel({matchView,model,showDialog,closeDialog,cleanupOnClose}) {
+  const $=id=>document.getElementById(id);
+  const desktop=window.matchMedia?.('(min-width:1051px)');
+  const side=$('live-side'),dock=$('dock');
+  let pinned=false,preference=1,releaseSide,sideKey;
+  function setPinned(value) {
+    pinned=value;
+    document.getElementById('table-app').classList.toggle('pinned',pinned);
+    side.hidden=!pinned;
+    $('open-range').setAttribute('aria-expanded',String(pinned));
+    if(pinned) refresh();
+    else {
+      releaseSide?.(); releaseSide=null;sideKey=null;dock.replaceChildren();
+    }
+  }
+  function show(host,spot,isSide) {
+    if(!spot) {
+      host.textContent='Przy 0,5 BB oba blindy trafiają do puli bez decyzji.';
+      return;
+    }
+    const {seat,available,hand}=spot;
+    const prefix=isSide?'dock':'preview';
+    const button=(i,title)=>'<button id="'+prefix+'-seat-'+i+'" aria-pressed="'+(seat===i)+'" '+
+      (available[i]?'':'disabled')+'>'+title+'</button>';
+    host.innerHTML='<div class="live-menu">'+button(1,'Atlas')+button(0,'Model na moim miejscu')+
+      (isSide?'':'<button id="pin">Przypnij obok stołu</button>')+'</div><div id="'+prefix+'-data"></div>';
+    for(const i of [1,0]) $(prefix+'-seat-'+i).onclick=()=>{
+      preference=i;
+      if(isSide) refresh(true);
+      else open();
+    };
+    if(!isSide) $('pin').onclick=()=>{
+      if (!desktop?.matches) return;
+      closeDialog();setPinned(true);
+    };
+    return reviewHU25($(prefix+'-data'),hand,model,{
+      latest:true,name:seat?'Atlas':'Model (Ty)',otherName:seat?'Ty':'Atlas'
+    });
+  }
+  function refresh(force=false) {
+    if(!pinned) return;
+    const v=matchView(),spot=liveStrategy(v,preference);
+    const key=(spot?.key??v.hand)+'/'+(spot?.available.join('')||'');
+    if(!force && key===sideKey) return;
+    sideKey=key;
+    releaseSide?.();dock.scrollTop=0;side.scrollTop=0;
+    $('side-heading').textContent='Zakres modelu · #'+v.hand;
+    releaseSide=show(dock,spot,true);
+  }
+  function open() {
+    const v=matchView();
+    if(pinned) setPinned(false);
+    showDialog('Zakres modelu · #'+v.hand,'<div id="preview"></div>','review');
+    cleanupOnClose(show($('preview'),liveStrategy(v,preference),false));
+  }
+  $('open-range').onclick=()=>{
+    if(pinned) setPinned(false);
+    else {preference=1;open();}
+  };
+  $('unpin').onclick=()=>setPinned(false);
+  $('enlarge').onclick=open;
+  desktop?.addEventListener('change',()=>{
+    if(pinned&&!desktop.matches) {
+      setPinned(false);
+      if(!$('modal').open) open();
+    }
+  });
+  return {refresh};
+}
 
 (() => {
   'use strict';
@@ -1416,6 +1671,7 @@ globalThis.HU25 = (() => {
       phase==='board'?streets[v.street]+' '+v.board.map(c=>ranks[c>>2]+'♠♥♦♣'[c%4]).join(' '):
       award?(winner<0?'Podział puli':names[winner]+' '+signed(result.net[winner])):'';
     prev=v;
+    live.refresh();
     showControls(v);
     remaining=delay(v);
     schedule();
@@ -1565,7 +1821,9 @@ globalThis.HU25 = (() => {
   }
   function newMatch() {
     hold();paused=false;
+    const rematch=!!game;
     game=new TableMatch(model,{sb:firstSB});
+    if(rematch) live.refresh(true);
     firstSB=1-firstSB;
     prev=null;
     render(game.view);
@@ -1695,6 +1953,8 @@ globalThis.HU25 = (() => {
     };
   }
   $('open-share').onclick=sharePanel;
+  const live=livePanel({matchView:()=>game.view,model,showDialog:modal,
+    closeDialog:()=>dialog.close(),cleanupOnClose:fn=>{cleanup=fn;}});
   prefs();newMatch();
 })();
 </script>

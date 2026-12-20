@@ -6,6 +6,7 @@ Ty i Atlas zaczynacie po 25 BB. Blindy wynoszą 0,5 i 1 BB. Po każdym rozdaniu 
 
 - Suwak i skróty wybierają stawkę. Przycisk **Bet** lub **Raise** zatwierdza zagranie. Podbicie oznacza łączną kwotę na bieżącej ulicy.
 - W ustawieniach możesz wybrać tempo, cztery kolory kart i ręczne przechodzenie do następnego rozdania.
+- **Zakres** otwiera decyzję modelu sprzed jego ostatniego ruchu. Kliknij akcję, np. **Raise**, i stawkę, np. **2 BB**. Procent w komórce pokazuje, jak często model tak gra z daną ręką. Na szerokim ekranie możesz przypiąć analizę obok stołu. Opcja **Model na moim miejscu** pokazuje, jak sieć zagrałaby w Twojej sytuacji.
 - W **Historii** otwórz zakończone rozdanie i wybierz **Zakres Atlasa**. Wskaż rękę, żeby zobaczyć częstości zagrań i stawek.
 - Przycisk **Udostępnij** pozwala skopiować link lub pobrać grę w jednym pliku HTML.
 
