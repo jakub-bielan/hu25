@@ -403,6 +403,30 @@ button.option{display:flex;width:100%;align-items:flex-start;flex-direction:colu
  .triple .legend button{padding-block:8px}
  .triple .matrix{padding-block:10px}
 }
+/* Fit all six sizing shortcuts and the model selector in narrow side panels. */
+@media(max-width:405px){
+ .presets{min-width:0;gap:4px}.presets button{min-width:0;padding:8px 3px;font-size:12px}
+ .choose{grid-template-columns:minmax(0,1fr) auto}
+ .playArea{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:365px){
+ .toprow{gap:2px;padding-inline:5px}.brand{font-size:16px;letter-spacing:-.7px;gap:3px}
+ .mark{width:21px;height:21px}.mark svg{width:11px;height:11px}
+ .toprow .ic{padding:3px}.model{font-size:11px}nav button{font-size:12px;padding:8px 7px}
+ .toprow .tools{min-width:0}.playArea .sectionBar{padding-inline:3px}.playArea .sectionBar .ic{padding:3px}
+ .handInfo span,.handInfo b{font-size:12px}.handInfo{gap:5px}.handInfo span{padding-left:5px}
+ .analysisPage .tools button,.analysisPage .subtle{padding:6px;gap:3px}.analysisPage .tools button .icon{display:none}
+ .workspace .choose,.playArea .choose{gap:7px}.presets{gap:3px}.presets button{font-size:11px}
+ .actions button,.workspace .actions button,.actions strong{font-size:13px;padding-inline:4px}
+ .triple .matrix,aside{padding:8px}.grid,.triple .grid{aspect-ratio:.86}
+ aside .matrix,.triple .matrix{--tile:clamp(9px,2.95vw,10px)}
+ .legend button{padding:5px}.legend span{font-size:12px;gap:3px}.caption,.clearFilter{font-size:11px}
+ .seatsel button{font-size:12px;flex-direction:column;gap:2px}
+ .bet1{left:12%}.bet2{left:88%}.bet0{left:20%}.scene{--w:35px}
+ .p0 .bubble{bottom:51%;left:calc(100% - 1px)}.p0 .bubble span{font-size:11px;max-width:70px;white-space:normal}
+ .player .plate{min-width:104px;gap:5px}.who>div{gap:3px}
+ .resultButtons button{font-size:12px;padding:8px}.deck{gap:2px}.deck button{font-size:13px}.picked{--w:36px}
+}
 </style>
 </head>
 <body>
